@@ -1,3 +1,4 @@
+#include <stdexcept>
 #include "WeightUpdater.h"
 #include "TROOT.h"
 
@@ -56,6 +57,10 @@ void WeightUpdater::SetNMaxCAFEventsToProcess(size_t nmax){
 void WeightUpdater::ProcessFile(std::string inputfile){
 
   TFile *f_input = TFile::Open(inputfile.c_str());
+  if( !f_input || f_input->IsZombie() ){
+    // Fail loudly: silently skipping would drop this file's POT from the output.
+    throw std::runtime_error("[WeightUpdater::ProcessFile] Cannot open input file: " + inputfile);
+  }
 
   // Check POT and Livetime before checking branches
   // This ensures POT is added for all files, including ones that are not processed.
